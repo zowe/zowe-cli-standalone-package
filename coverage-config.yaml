@@ -55,8 +55,8 @@ projects:
     integration:
       wdio-artifact: zowe-explorer-ci.yml/zowe-explorer-results/__tests__/__integration__/bdd/results
   "zowe/zo#main":
-    unit:
+    unit-sdk:
       junit-artifact: build.yml/unit-test-results/sdk/results/unit
       lcov-artifact: build.yml/unit-test-results/sdk/results/unit/coverage
     native:
-      junit-artifact: zos-build.yml/zos-test-results/test-results.xml
+      junit-artifact: zos-build.yml/zos-test-results/c/test/test-results.xml
