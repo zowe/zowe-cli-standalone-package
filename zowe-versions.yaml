@@ -10,7 +10,7 @@
 # The bundle pipeline uses the versions listed here for LTS tags, and the latest
 # version for @next that is before the tags.next.snapshot date defined below.
 packages:
-  # Core CLI and SDKs
+  # Zowe CLI and SDKs
   imperative:
     # next: true
     zowe-v2-lts: 5.27.21
@@ -67,7 +67,7 @@ packages:
     # next: true
     zowe-v2-lts: 7.29.30
     zowe-v3-lts: 8.44.4
-  # CLI plug-ins
+  # Zowe CLI plug-ins
   cics-for-zowe-sdk:
     # next: true
     zowe-v2-lts: 5.0.11
