@@ -33,6 +33,7 @@ do
         delete package.scripts.prepare;
         delete package.scripts.prepack;
         delete package.scripts.postpack;
+        delete package.devDependencies;
         require('fs').writeFileSync('package.json', JSON.stringify(package, null, 2), 'utf8')"
 
     npm install --verbose --legacy-peer-deps --ignore-scripts --omit=dev
