@@ -230,6 +230,11 @@ jobs:
         node-version: ${{ matrix.node-version }}
         check-latest: true
 
+    - name: Install unzip (Windows)
+      # Git for Windows 2.56.1.windows.2 on windows-latest no longer ships unzip; see actions/runner-images#15504
+      if: runner.os == 'Windows'
+      run: choco install unzip --no-progress -y
+
     - name: Install CLI
       shell: bash
       working-directory: zowe-cli-bundle
