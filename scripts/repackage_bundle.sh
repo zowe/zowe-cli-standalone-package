@@ -19,27 +19,6 @@ do
     mkdir temp
     tar xzf $tar -C temp
 
-    # Remove the version number from the tar file
-    simpler_name=`node -e "console.log(\"$tar\".split('.')[0].slice(0,-2) + \".tgz\")"`
-    # Remove scope only for plugins
-    simpler_name=`node -e "console.log(\"$simpler_name\" === 'zowe-cli.tgz' ? \"$simpler_name\" : \"$simpler_name\".replace('zowe-',''))"`
-
-    # Validate the zoweVersion property in package.json for Zowe CLI
-    if [[ $tar = "zowe-cli-8"* ]]; then
-        zowe_ver=`jq -r .zoweVersion temp/package/package.json`
-        if [[ $BUNDLE_VERSION_SHORT != *"-SNAPSHOT" && $BUNDLE_VERSION_SHORT != "${zowe_ver#v}" ]]; then
-            echo "zoweVersion in package.json ($zowe_ver) does not match bundle version ($BUNDLE_VERSION_SHORT)"
-            exit 1
-        fi
-    fi
-
-    # Skip repackaging if dependencies are already bundled
-    if (grep -q '"bundleDependencies":' temp/package/package.json); then
-        cp $tar packed/$simpler_name
-        rm -rf temp/
-        continue
-    fi
-
     # Changes the package.json format
     node "$(dirname $0)/configure-to-bundle.js"
 
@@ -84,9 +63,22 @@ do
         rm -rf "./node_modules/keytar/build"
     fi
 
+    # Validate the zoweVersion property in package.json for Zowe CLI
+    if [[ $tar = "zowe-cli-8"* ]]; then
+        zowe_ver=`jq -r .zoweVersion package.json`
+        if [[ $BUNDLE_VERSION_SHORT != *"-SNAPSHOT" && $BUNDLE_VERSION_SHORT != "${zowe_ver#v}" ]]; then
+            echo "zoweVersion in package.json ($zowe_ver) does not match bundle version ($BUNDLE_VERSION_SHORT)"
+            exit 1
+        fi
+    fi
+
     # Pack the NPM Archive
     npm pack
 
+    # Remove the version number from the tar file
+    simpler_name=`node -e "console.log(\"$tar\".split('.')[0].slice(0,-2) + \".tgz\")"`
+    # Remove scope only for plugins
+    simpler_name=`node -e "console.log(\"$simpler_name\" === 'zowe-cli.tgz' ? \"$simpler_name\" : \"$simpler_name\".replace('zowe-',''))"`
     mv $tar $simpler_name
 
     ls -lask
