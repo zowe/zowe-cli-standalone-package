@@ -14,9 +14,18 @@ const splitAndAppend = (str, delim, count) => {
     return [...arr.splice(0, count - 1), arr.join(delim)];
 }
 
-async function artifactDir(repoSpec, workflowId, artifactName) {
+async function resolveArtifactName(repoName, runId, pattern) {
+    const endpoint = `repos/${repoName}/actions/runs/${runId}/artifacts?per_page=100`;
+    const result = await exec.getExecOutput("gh", ["api", endpoint, "--paginate",
+        "--jq", ".artifacts[] | select(.expired == false) | .name"]);
+    const matches = result.stdout.split(/\r?\n/).filter(name => name && path.matchesGlob(name, pattern));
+    // Pick one matrix job so the same tests are counted once. Prefer higher version numbers.
+    return matches.sort((a, b) => b.localeCompare(a, "en", { numeric: true }))[0];
+}
+
+async function artifactDir(repoSpec, workflowId, artifactPattern) {
     const [repoName, branchName] = repoSpec.split("#");
-    const cacheKey = `${repoName}/${workflowId}/${artifactName}`;
+    const cacheKey = `${repoSpec}/${workflowId}/${artifactPattern}`;
     let tempDir = artifactCache[cacheKey];
     if (tempDir == null) {
         const listArgs = ["--branch", branchName ?? "master", "--json", "databaseId", "--limit", "1", "--repo",
@@ -24,6 +33,12 @@ async function artifactDir(repoSpec, workflowId, artifactName) {
         const listResult = await exec.getExecOutput("gh", ["run", "list", ...listArgs]);
         const lastSuccessfulRunId = JSON.parse(listResult.stdout)[0].databaseId;
 
+        const artifactName = artifactPattern.includes("*")
+            ? await resolveArtifactName(repoName, lastSuccessfulRunId, artifactPattern)
+            : artifactPattern;
+        if (artifactName == null) {
+            return;
+        }
         tempDir = fs.mkdtempSync(repoName.split("/")[0]);
         const downloadArgs = [lastSuccessfulRunId, "--dir", tempDir, "--name", artifactName, "--repo", repoName];
         const downloadResult = await exec.getExecOutput("gh", ["run", "download", ...downloadArgs],
