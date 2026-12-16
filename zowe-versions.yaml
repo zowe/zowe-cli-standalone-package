@@ -79,7 +79,7 @@ packages:
   db2-for-zowe-cli:
     # next: true
     zowe-v2-lts: 5.0.22
-    zowe-v3-lts: 6.1.21
+    zowe-v3-lts: 6.1.22
   mq-for-zowe-cli:
     # next: true
     zowe-v2-lts: 3.0.2
@@ -109,7 +109,7 @@ tags:
     rc: 1
   zowe-v3-lts:
     version: 3.7.1
-    rc: 2
+    rc: 3
   # next:
   #   version: 2.0.0
   #   snapshot: '2022-04-15'
